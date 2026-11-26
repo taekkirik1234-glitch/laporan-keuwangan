@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sistem Pengeluaran Keuangan</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #04111a; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<iframe id="app" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
+
+<script>
+  // ⚠️ GANTI dengan URL Web App kamu (Deploy → Manage deployments → Web app URL, berakhiran /exec)
+  var BASE = 'https://script.google.com/macros/s/AKfycbymOSkBPvDuPUjlcQv7ot5j3XoeVYpv-0C2eMv9sCSlIxWMUE9EJnuZC9aT5Vszag2ErA/exec';
+
+  var f = document.getElementById('app');
+  f.src = BASE + '?page=dashboard';
+
+  window.addEventListener('message', function(e) {
+    var d = e.data || {};
+
+    // cetak: hanya diteruskan jika berjalan di APK (ada jembatan Android)
+    if (typeof d.print === 'string') {
+      if (window.Android && typeof Android.printHtml === 'function') {
+        if (e.source) e.source.postMessage({ ack: true }, '*');
+        Android.printHtml(d.print, d.judul || 'Rekap', false);
+      } else if (window.Android && typeof Android.cetakHtml === 'function') {
+        if (e.source) e.source.postMessage({ ack: true }, '*');
+        Android.cetakHtml(d.print, d.judul || 'Rekap');
+      }
+      return;
+    }
+
+    // balas konfirmasi supaya halaman tahu pesannya diterima
+    if (d.reload || typeof d.page === 'string') {
+      if (e.source) e.source.postMessage({ ack: true }, '*');
+    }
+
+    if (d.reload) {
+      var s = f.src;
+      f.src = 'about:blank';
+      setTimeout(function() { f.src = s; }, 50);
+    } else if (typeof d.page === 'string') {
+      f.src = BASE + '?page=' + d.page;
+    }
+  });
+</script>
+</body>
+</html>
